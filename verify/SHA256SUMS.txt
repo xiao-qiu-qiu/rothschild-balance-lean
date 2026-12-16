@@ -1,0 +1,3 @@
+27460d5c8c66a0ff6636365c97480fa330a37075ac095656afd1cb7d13e3fb74  RothschildBalance-4.36.0-kernel.zip
+a8066903c05bb11c2ab82e088515f6d3842ab520ef83a796c93709e526079402  rothschild-balance.jsonl
+086e4cb735403d345683a3445bbdca86a1bdc3a4f703acbd2938b5fa491f6438  rothschild_balance_paper.pdf

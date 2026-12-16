@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\title{The two-colour Erd\H{o}s--Rothschild problem\\for consecutive cliques}
+\author{Research manuscript --- Unconditional Lean 4.36.0 Formalization}\date{16 December 2026}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+We prove Pikhurko and Staden's Conjecture 1.14 for every \(k\ge3\).
+Their perfect-colouring stability reduces the problem to bounded
+integer offsets. Two local moves and strict discrete log-concavity
+solve the resulting optimization for all parameters.
+\end{abstract}
+
+\smallskip\begingroup\sloppy
+\noindent\textbf{Verification status and attribution.}
+The complete new discrete optimization proof for all $k\ge 3$---covering local moves, discrete log-concavity, unique integer optimum, residue-class asymptotic multipliers, Tur\'an/multipartite star-colouring lower bounds, maximal cliques, and the stability interface (15 verified targets in \texttt{RothschildBalance} and \texttt{RB})---has been unconditionally formalized in \textbf{Lean~4.36.0} purely over Mathlib (22 proof modules, zero \texttt{sorry}, zero custom axioms; transitive axioms strictly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; 10,369 exported theorem entries passing empty-environment \texttt{leanchecker --from-export} replay; see Appendix~\ref{app:lean}). Note that the published graph-theoretic stability reduction itself is cited from Pikhurko--Staden and captured via \texttt{RothschildBalance.stability\_interface}.
+\endgroup
+
+Let \(F(G;k+1,k)\) count two-edge-colourings without a colour-1
+\(K_{k+1}\) or a colour-2 \(K_k\), and let \(F(n;k+1,k)\) be its
+maximum over \(n\)-vertex graphs. Write \(t_r(n)\) for the number of
+edges of the balanced complete \(r\)-partite graph.
+
+\begin{theorem}
+Let \(k\ge3\), \(r=k-1\) and \(0\le j<r\). The function
+\[
+ f_j(l)=
+ \begin{cases}
+ 2^{-\binom l2}(r-(j-l)/2)^l & (0\le l\le j),\\
+ 2^{j-\binom{l+1}2}(r+l-j)^l & (j< l\le r)
+ \end{cases}
+\]
+has a unique maximizing integer \(l_j\). As \(n\to\infty\) in the
+residue \(j\bmod r\),
+\[
+ F(n;k+1,k)=(1+o(1))f_j(l_j)2^{t_r(n)}.
+\]
+For all sufficiently large such \(n\), the extremal graph is unique
+up to isomorphism: it is complete \(k\)-partite, with one part of
+size \(l_j\) and its other \(r\) parts as equal as possible.
+\end{theorem}
+
+\paragraph{Colouring score.}
+Theorems 1.13 and 5.2 of Pikhurko--Staden \cite{PS} give, for every
+extremizer \(G\) and all sufficiently large \(n\), \(r\) large parts
+of sizes \(m_i\) with spread at most \(2r\), and one small part of
+size \(2\le l\le 2r\). Write \(n=rb+j\), \(b_i=m_i-b\);
+then \(\sum b_i=j-l\) and the offsets \(b_i\) are bounded for fixed
+\(r\). Set
+\[
+ h=2^{e(G)}\Big(\sum_i2^{-m_i}\Big)^l,\qquad
+ H(\mathbf b;l)=h/2^{t_r(n)}
+ =2^{(j-l^2-\sum_i b_i^2)/2}\Big(\sum_i2^{-b_i}\Big)^l.
+\tag{1}
+\]
+In fact, \(2e(G)=n^2-l^2-\sum m_i^2\), whereas the balanced
+\(r\)-partite graph has part-size square sum \(rb^2+2bj+j\).
+The exponent in (1) is integral by parity.
+
+For an actual extremizer, the perfect-colouring analysis in the proof
+of \cite[Lemma 5.4 and (5.6)]{PS} gives \(F(G;k+1,k)\le(1+o(1))h\).
+To apply this analysis, for each deleted set \(D\) of size \(a=1,2\),
+the bounds from Theorem 1.13 at \(n,n-a\) give
+\[
+ \log_2 F(G;k+1,k)-\log_2 F(G-D;k+1,k)
+ \ge t_r(n)-t_r(n-a)-O_k(1).
+\]
+This implies the local hypotheses (5.3) for any fixed positive
+\(\varepsilon\) and sufficiently large \(n\). The near-optimality
+hypothesis follows from the Tur\'an graph lower bound. In the proof
+of Lemma 5.4, Theorem 2.12 then gives a fraction \(1-o(1)\) of
+perfect colourings. With exactly one small part, each such colouring
+sends only colour 1 from every small vertex to at least one whole
+large part. For a small vertex outside the coarsened large blocks
+this follows from (iii) of that proof; if the small part is merged
+into a large block, that block contains one large part and the same
+property holds into that part. Counting with multiplicity gives
+the upper bound \(h\) for these colourings, as in (5.6).
+
+Conversely, for any fixed bounded-offset competitor with positive
+bounded \(l\), the exact number with the stated all-colour-1
+condition on small vertices is
+\[
+ 2^{e(G)}\left[1-\prod_i(1-2^{-m_i})\right]^l=(1-o(1))h.
+\]
+These colourings are valid: the host has no \(K_{k+1}\), and a
+colour-2 \(K_k\) would use every part and be blocked at its small
+vertex. These estimates are uniform over any fixed finite offset
+list. A strict score improvement through any bounded-offset
+competitor therefore excludes an extremal pattern. Competitors need
+not obey the original bound on spread.
+
+\paragraph{Local optimality.}
+Put \(S=\sum_i2^{-b_i}\) and \(A=S/2^{-\min_i b_i}\), so \(1<A\le r\).
+Move one small vertex into a smallest large part.
+The exponent in (1) rises by \(l-1-\min_i b_i\), and \(S\) is
+multiplied by \(1-1/(2A)\). The resulting score ratio is
+\[
+ \frac{(2-1/A)^{l-1}}{A}.
+\tag{2}
+\]
+If \(l\ge3\) and \(A\le l-1\), strict Bernoulli gives
+\((2-1/A)^{l-1}>1+(l-1)(1-1/A)\ge A\).
+This is a strict improvement, so for an extremizer \(l\ge3\)
+forces \(A>l-1\), hence \(l\le r\). In all cases \(A\ge l/2\).
+
+If the large parts have spread \(d\ge2\), move one vertex from
+a largest to a smallest large part. The even exponent numerator
+in (1) increases by \(2(d-1)\), and the ratio is
+\[
+ 2^{d-1}\left(1-\frac{1/2-2^{-d}}{A}\right)^l.
+\tag{3}
+\]
+As \(l\ge2\) and \(A\ge l/2\), strict Bernoulli bounds the
+parenthesized power strictly from below by
+\(1-l(1/2-2^{-d})/A\ge 2^{1-d}\).
+Thus the ratio exceeds 1, so the large parts balance.
+
+\paragraph{Univariate score and no ties.}
+Substituting balanced offsets (all \(0,1\), or all \(-1,0\)) in
+(1) gives \(H=f_j(l)\).
+For three successive indices \(l,l+1,l+2\) evaluated on a common
+branch, their integer bases are \(x,x+1,x+2\) with \(x\ge2\)
+(use \(2r-j+l\) on the first branch). The ratio
+\(f_j(l+2)f_j(l)/f_j(l+1)^2\) then equals
+\[
+ \frac{(x+2)^2}{2(x+1)^2}
+ \left(\frac{x(x+2)}{(x+1)^2}\right)^l<1 .
+\]
+Both branches agree at \(l=j\). For the only straddling triple,
+centered at \(j\) with \(0<j<r\), the ratio is
+\[
+ \frac{r+1}{2(2r-1)}
+ \left(\frac{(r+1)(2r-1)}{2r^2}\right)^j <1.
+\]
+Indeed the prefactor is at most \(1/2\), and the power is less
+than 2 by bounding it by \((1+1/(2r))^r\) and using
+\(\binom rt\le r^t\) in the binomial expansion.
+Strict log-concavity thus permits only adjacent maximizing indices
+in a tie. As \(f_j(1)>1=f_j(0)\), both would be positive. Use a
+common branch for adjacent indices \(a,a+1\), including the junction.
+The two values are powers of 2 times \(x^a,(x+1)^{a+1}\),
+respectively, for an integer \(x\ge2\). Equality forces both
+coprime bases \(x,x+1\) to be powers of 2, which is impossible.
+
+Also \(f_j(2)>f_j(1)\). At \(j=0,1\) the two ratios
+are respectively \((r+2)^2/[4(r+1)]\) and \((r+1)^2/(4r)\),
+each greater than 1. At \(j\ge2\) the ratio is
+\((a+1/2)^2/(2a)>1\) for \(a=r-(j-1)/2>1/2\).
+The maximizing pattern therefore has \(l_j\ge2\). Compare
+against that balanced competitor by the lower bound and finite
+gaps in normalized score. This proves eventual uniqueness and
+the asymptotic stated in the theorem.
+
+\paragraph{Scope.}
+This proves Conjecture 1.14 of \cite[pp.~7--8]{PS} beyond the
+previous range \(k\le10\) (Theorem 1.15). Its redundant endpoint
+\(j=r\) gives \(f_r=f_0\) by inspection of the two branches, and
+therefore the same graph and asymptotic. The new score optimization
+is elementary; the graph conclusion uses the published stability.
+We do not claim an explicit threshold on \(n\), a closed formula
+for the exact finite-\(n\) count, or a result for nonconsecutive
+clique sizes.
+
+\begin{thebibliography}{1}
+\bibitem{PS}
+O.~Pikhurko and K.~Staden, Exact solutions to the Erd\H{o}s--Rothschild
+problem, \emph{Forum Math.\ Sigma} \textbf{12} (2024), e8, 1--45.
+DOI: \texttt{10.1017/fms.2023.117}.
+\end{thebibliography}
+
+\appendix
+\section{Machine Verification and AI Contribution Statement}\label{app:lean}
+\begingroup\sloppy
+The formalization is unconditionally verified in \textbf{Lean~4.36.0} (\texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}) purely over \textbf{Mathlib} (\texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}), across 22 proof modules with zero \texttt{sorry}, zero custom axioms, and transitive axioms strictly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$.
+\begin{itemize}
+\item \textbf{Verified targets}: \texttt{RothschildBalance.local\_moves}, \texttt{discrete\_shape}, \texttt{integer\_optimum}, \texttt{score\_normalization}, \texttt{turan\_count}, \texttt{fixed\_pattern\_limit}, \texttt{residue\_asymptotics}, \texttt{model\_cliques}, \texttt{graph\_lower\_bound}, \texttt{stability\_interface}, and five \texttt{RB} graph lemmas.
+\item \textbf{Standalone kernel export}: \texttt{rothschild-balance.jsonl} (73,103,929 bytes, 10,369 theorem entries), verified via empty-environment \texttt{leanchecker --from-export} (exit code~0), SHA-256:\\
+  \texttt{\scriptsize a8066903c05bb11c2ab82e088515f6d3842ab520ef83a796c93709e526079402}
+\item \textbf{AI Contribution Statement}: This work was conducted through human--AI collaboration. The mathematical proofs and Lean~4 formalization were developed \emph{primarily by AI systems} (GPT-6.3-Astra via Dots and Codex) purely over Mathlib. Gemini~4~Neon (via Antigravity) assisted with independent auditing, binary-free cross-platform verification-kit packaging, manuscript editing, bilingual repository documentation, and setup. The human author directed problem selection, workflow orchestration, independent verification, and academic integrity review, and assumes responsibility for the published results.
+\end{itemize}
+\endgroup
+\end{document}
